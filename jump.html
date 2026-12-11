@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우주 놀이터 — 점프!</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#17172e;color:#f8efff;font-family:system-ui,sans-serif;display:flex;justify-content:center}
+main{width:min(960px,100%)}
+h1{text-align:center;font-size:clamp(22px,4vw,32px);margin:5px 0}
+p{text-align:center;color:#c9c0df;margin:8px 0 16px}
+.game{position:relative;border:1px solid #625b85;border-radius:18px;overflow:hidden;background:#11152f}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;color:white;font-size:13px;text-shadow:0 1px 5px #15132d;pointer-events:none}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+button{border:0;border-radius:13px;padding:14px 8px;font-size:16px;font-weight:700;cursor:pointer}
+button:active{transform:scale(.98)}
+.fox{background:#f6e4ef;color:#874d78}.snow{background:#e1f0ff;color:#426b9a}
+.reset{display:block;margin:auto;background:#343052;color:white;padding:10px 18px;font-size:13px}
+.info{text-align:center;color:#c9c0df;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>✦ 우주 놀이터 ✦</h1>
+<p>점프는 점프예요. 마음껏 뛰어보세요!</p>
+<div class="game">
+<div class="hud"><span>우주 놀이터</span><span id="status">모두 놀 준비 완료!</span></div>
+<canvas id="game" width="900" height="560" aria-label="여우와 눈사람이 점프하는 우주 놀이터"></canvas>
+</div>
+<div class="controls">
+<button class="fox" id="fox">🦊 여우 점프! (A)</button>
+<button class="snow" id="snow">☃️ 눈사람 점프! (S)</button>
+</div>
+<div class="info">키보드 A 또는 S를 누르거나 위의 버튼을 눌러보세요.</div>
+<p id="count">함께한 점프: 0번</p>
+<button class="reset" id="reset">↻ 처음부터 다시 놀기</button>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=900,H=560;
+const status=document.getElementById('status'),countEl=document.getElementById('count');
+let count=0,time=0,last=0;
+const stars=Array.from({length:115},(_,i)=>({x:(i*137.51+23)%W,y:(i*79.37+17)%H,r:.7+(i%4)*.42,p:i*.7}));
+const actors={
+ fox:{x:150,kind:'fox',phase:'idle',t:0,trail:[],color:'#f5c3dc'},
+ snow:{x:240,kind:'snow',phase:'idle',t:0,trail:[],color:'#c9eaff'}
+};
+function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function line(points,color,width=5){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()}
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#11152f');g.addColorStop(1,'#29264d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ stars.forEach(s=>{ctx.globalAlpha=.42+.48*Math.sin(time*.8+s.p);ellipse(s.x,s.y,s.r,s.r,'#fff3d2')});ctx.globalAlpha=1;
+ ellipse(95,110,49,49,'#66518b');ellipse(79,94,14,10,'#9a79b5');ellipse(111,124,12,8,'#9a79b5');
+ ctx.strokeStyle='#a58fc7';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(95,110,69,18,-.3,0,Math.PI*2);ctx.stroke();
+ ellipse(805,115,29,29,'#477f9e');ellipse(795,106,9,6,'#72b3bd');ellipse(817,126,8,5,'#72b3bd');
+ ellipse(430,93,3,3,'#f7d9a9');ellipse(670,75,5,5,'#b5a4dc');
+ ctx.fillStyle='#48466b';ctx.beginPath();ctx.moveTo(0,440);ctx.quadraticCurveTo(220,420,390,440);ctx.quadraticCurveTo(650,465,900,423);ctx.lineTo(900,560);ctx.lineTo(0,560);ctx.fill();
+ line([[0,441],[150,433],[290,438]],'#77749c',3);
+}
+function playground(){
+ line([[355,245],[355,410]],'#8e90b7',8);
+ line([[355,245],[485,245],[620,395],[740,395]],'#c5b7df',13);
+ line([[355,245],[485,245],[620,395],[740,395]],'#f5d9f0',5);
+ line([[355,245],[355,222],[485,222]],'#b9a6d9',7);
+ line([[310,245],[345,410]],'#8e90b7',6);
+ for(let i=0;i<6;i++){let y=270+i*25;line([[316+i*5,y],[344+i*1.5,y]],'#c4b6d9',4)}
+ ellipse(740,401,30,6,'#8b83b0');
+ line([[755,245],[825,245],[855,405]],'#d2b6e7',7);
+ line([[825,245],[790,405]],'#d2b6e7',7);
+ line([[807,285],[802,348]],'#e5d5f2',3);line([[838,285],[843,348]],'#e5d5f2',3);
+ ctx.fillStyle='#e8a9d3';ctx.beginPath();ctx.roundRect(794,345,57,12,5);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='13px sans-serif';ctx.fillText('COSMIC SLIDE',390,208);
+ ctx.fillStyle='#d9c9ed';ctx.fillText('SWING',798,226);
+ for(let i=0;i<4;i++){let x=80+i*48;ellipse(x,437,5,4,'#f1b6dc');ellipse(x+5,431,3,3,'#f8e5ac')}
+}
+function fox(x,y,rotation=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
+ ctx.save();ctx.rotate(-.35);ellipse(-22,13,24,14,'#f0b7d5');ellipse(-39,9,10,10,'#fff0f5');ctx.restore();
+ ellipse(0,9,23,17,'#fff0f5');
+ ctx.fillStyle='#f3c3db';ctx.beginPath();ctx.moveTo(-15,-17);ctx.lineTo(-20,-42);ctx.lineTo(-2,-24);ctx.fill();ctx.beginPath();ctx.moveTo(9,-23);ctx.lineTo(22,-43);ctx.lineTo(22,-12);ctx.fill();
+ ctx.fillStyle='#d98bb5';ctx.beginPath();ctx.moveTo(-15,-20);ctx.lineTo(-17,-34);ctx.lineTo(-7,-23);ctx.fill();ctx.beginPath();ctx.moveTo(13,-24);ctx.lineTo(20,-35);ctx.lineTo(18,-18);ctx.fill();
+ ellipse(2,-13,23,21,'#fff4f7');ellipse(-8,-8,8,5,'#f4c2d9');ellipse(12,-8,8,5,'#f4c2d9');
+ ellipse(-7,-15,2.5,3.5,'#382d4b');ellipse(10,-15,2.5,3.5,'#382d4b');ellipse(2,-6,3,2,'#d981a9');
+ line([[-4,0],[2,3],[8,0]],'#9d6886',1.5);ellipse(-12,22,7,4,'#f4c2d9');ellipse(12,22,7,4,'#f4c2d9');
+ ctx.restore();
+}
+function snowman(x,y,rotation=0){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rotation);
+ ellipse(0,8,22,20,'#e9f6ff');ellipse(0,-17,16,16,'#f7fcff');
+ line([[-13,-5],[12,-5]],'#82b9e4',5);line([[10,-5],[13,9]],'#82b9e4',5);
+ ctx.fillStyle='#8d78b9';ctx.fillRect(-13,-38,26,5);ctx.fillRect(-9,-53,18,16);
+ ellipse(-5,-19,2,2,'#34435c');ellipse(5,-19,2,2,'#34435c');
+ ctx.fillStyle='#ed9d70';ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(12,-11);ctx.lineTo(0,-8);ctx.fill();
+ for(let i=0;i<3;i++)ellipse(0,i*7,2,2,'#82a9cf');
+ ellipse(-10,24,7,4,'#d5eaff');ellipse(10,24,7,4,'#d5eaff');ctx.restore();
+}
+function pos(a){
+ if(a.phase==='idle')return {x:a.x,y:403,rot:0};
+ if(a.phase==='jump'){let u=Math.min(a.t/.8,1);return {x:a.x+205*u,y:403-158*Math.sin(u*Math.PI/2),rot:-.15}}
+ let u=Math.min(a.t/1.5,1),e=u*u*(3-2*u);
+ return {x:355+365*e,y:245+155*e-18,rot:.12+u*.2};
+}
+function drawActor(a){
+ let p=pos(a);
+ if(a.phase!=='idle'){a.trail.push({x:p.x,y:p.y-10});if(a.trail.length>10)a.trail.shift()}
+ a.trail.forEach((q,i)=>{ctx.globalAlpha=i/a.trail.length*.17;ellipse(q.x,q.y,8,8,a.color)});ctx.globalAlpha=1;
+ if(a.kind==='fox')fox(p.x,p.y,p.rot);else snowman(p.x,p.y,p.rot);
+ if(a.phase==='idle'){ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText(a.kind==='fox'?'A':'S',p.x,p.y+49);ctx.textAlign='left'}
+}
+function jump(k){
+ const a=actors[k];if(a.phase!=='idle')return;
+ a.phase='jump';a.t=0;a.trail=[];count++;countEl.textContent='함께한 점프: '+count+'번';
+ status.textContent=k==='fox'?'여우가 점프했어요!':'눈사람이 점프했어요!';
+}
+function update(dt){
+ time+=dt;
+ Object.values(actors).forEach(a=>{
+  if(a.phase==='idle')return;a.t+=dt;
+  if(a.phase==='jump'&&a.t>=.8){a.phase='slide';a.t=0}
+  else if(a.phase==='slide'&&a.t>=1.5){a.phase='idle';a.t=0;a.trail=[];status.textContent='착지 성공! 또 점프해도 좋아요 ✨'}
+ });
+}
+function render(){
+ ctx.clearRect(0,0,W,H);background();playground();
+ ctx.fillStyle='#e9dff5';ctx.font='15px sans-serif';ctx.fillText('✦',275,135);ctx.fillText('✧',570,105);
+ drawActor(actors.fox);drawActor(actors.snow);
+}
+function loop(ts){let dt=Math.min((ts-last)/1000||0,.04);last=ts;update(dt);render();requestAnimationFrame(loop)}
+function reset(){Object.values(actors).forEach(a=>{a.phase='idle';a.t=0;a.trail=[]});count=0;countEl.textContent='함께한 점프: 0번';status.textContent='모두 놀 준비 완료!'}
+document.getElementById('fox').addEventListener('click',()=>jump('fox'));
+document.getElementById('snow').addEventListener('click',()=>jump('snow'));
+document.getElementById('reset').addEventListener('click',reset);
+window.addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;if(e.key.toLowerCase()==='a'){e.preventDefault();jump('fox')}if(e.key.toLowerCase()==='s'){e.preventDefault();jump('snow')}});
+render();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
