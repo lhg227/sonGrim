@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>히히히95 — 최후의 텍스트 격투게임</title>
+<style>
+  :root {
+    --bg: #08110b;
+    --bg-panel: #0b180f;
+    --bg-panel-alt: #0f2115;
+    --fg: #5ef289;
+    --fg-dim: #2f8c4d;
+    --fg-bright: #b8ffd0;
+    --accent: #ffe066;
+    --danger: #ff6b6b;
+    --info: #66d9ff;
+    --border: #256e3b;
+    --glow: 0 0 8px rgba(94, 242, 137, 0.25);
+    --scan-alpha: 0.11;
+    --font-mono: 'D2Coding', 'NeoDunggeunmo', 'Consolas', 'Courier New', 'Malgun Gothic', monospace;
+  }
+
+  body[data-theme="amber"] {
+    --bg: #120c05;
+    --bg-panel: #1a1208;
+    --bg-panel-alt: #24190b;
+    --fg: #ffbe55;
+    --fg-dim: #9c6f26;
+    --fg-bright: #ffe6b3;
+    --accent: #8cf2ff;
+    --danger: #ff6b57;
+    --info: #b5e853;
+    --border: #7d5619;
+    --glow: 0 0 8px rgba(255, 190, 85, 0.25);
+  }
+
+  body[data-theme="mono"] {
+    --bg: #0d0d0e;
+    --bg-panel: #151517;
+    --bg-panel-alt: #1f1f22;
+    --fg: #e5e5e7;
+    --fg-dim: #7c7c85;
+    --fg-bright: #ffffff;
+    --accent: #ffd43b;
+    --danger: #ff6b6b;
+    --info: #74c0fc;
+    --border: #4a4a52;
+    --glow: 0 0 6px rgba(255, 255, 255, 0.16);
+  }
+
+  body[data-theme="cyan"] {
+    --bg: #050d14;
+    --bg-panel: #081520;
+    --bg-panel-alt: #0d1f2f;
+    --fg: #66e0ff;
+    --fg-dim: #2b7b94;
+    --fg-bright: #ccf6ff;
+    --accent: #ffde59;
+    --danger: #ff7096;
+    --info: #7cf29c;
+    --border: #1e5f75;
+    --glow: 0 0 8px rgba(102, 224, 255, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  body.crt-on::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, var(--scan-alpha)) 3px,
+      rgba(0, 0, 0, 0) 4px
+    );
+  }
+
+  .app {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Header / Toolbar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    box-shadow: var(--glow);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--fg-bright);
+    text-shadow: var(--glow);
+  }
+
+  .brand small {
+    font-weight: 400;
+    color: var(--fg-dim);
+    font-size: 0.78rem;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* Buttons & Inputs */
+  button, select {
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--fg);
+    background: var(--bg-panel-alt);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s, transform 0.08s;
+  }
+
+  button:hover:not(:disabled), select:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg-bright);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  button.primary:hover:not(:disabled) {
+    background: var(--accent);
+    color: #111;
+    border-color: var(--accent);
+  }
+
+  button.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  button.danger:hover:not(:disabled) {
+    background: var(--danger);
+    color: #111;
+    border-color: var(--danger);
+  }
+
+  /* Terminal Box */
+  .box {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    box-shadow: var(--glow);
+    padding: 14px;
+  }
+
+  .box-title {
+    font-size: 0.82rem;
+    color: var(--accent);
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  /* Title Screen */
+  .title-hero {
+    text-align: center;
+    padding: 28px 14px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ascii-logo {
+    font-size: clamp(0.6rem, 2.05vw, 0.96rem);
+    line-height: 1.15;
+    color: var(--fg-bright);
+    text-shadow: var(--glow);
+    white-space: pre;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  .tagline {
+    color: var(--accent);
+    font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+    font-weight: 700;
+  }
+
+  .boot-lines {
+    max-width: 600px;
+    text-align: left;
+    font-size: 0.84rem;
+    color: var(--fg-dim);
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .boot-lines span.hi {
+    color: var(--fg);
+  }
+
+  .title-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .title-buttons button {
+    padding: 10px 18px;
+    font-size: 0.95rem;
+  }
+
+  .blink {
+    animation: blink 1.1s steps(1, end) infinite;
+  }
+
+  @keyframes blink {
+    0%, 55% { opacity: 1; }
+    56%, 100% { opacity: 0.25; }
+  }
+
+  /* Team Select Screen */
+  .select-layout {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 820px) {
+    .select-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 7px;
+  }
+
+  .char-card {
+    border: 1px solid var(--border);
+    background: var(--bg-panel-alt);
+    padding: 8px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: relative;
+    transition: border-color 0.12s, background 0.12s;
+  }
+
+  .char-card:hover {
+    border-color: var(--fg-bright);
+    background: rgba(94, 242, 137, 0.08);
+    color: var(--fg-bright);
+  }
+
+  .char-card.selected {
+    border: 2px solid var(--accent);
+    background: rgba(255, 224, 102, 0.11);
+    color: var(--fg-bright);
+  }
+
+  .char-card .slot-badge {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 0.7rem;
+    color: #111;
+    background: var(--accent);
+    padding: 0 5px;
+    font-weight: 700;
+  }
+
+  .char-card .num {
+    font-size: 0.72rem;
+    color: var(--fg-dim);
+  }
+
+  .char-card .name {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--fg-bright);
+  }
+
+  .char-card .role {
+    font-size: 0.74rem;
+    color: var(--info);
+  }
+
+  .char-card .mini-stats {
+    font-size: 0.71rem;
+    color: var(--fg-dim);
+  }
+
+  .team-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .team-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .slot-pill {
+    border: 1px dashed var(--border);
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--bg);
+  }
+
+  .slot-pill.filled {
+    border-style: solid;
+    border-color: var(--accent);
+    color: var(--fg-bright);
+  }
+
+  .slot-pill button {
+    padding: 0 5px;
+    font-size: 0.72rem;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .preview-art {
+    font-size: 0.9rem;
+    line-height: 1.15;
+    color: var(--accent);
+    white-space: pre;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: center;
+  }
+
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+
+  .stat-row .lbl {
+    width: 34px;
+    color: var(--fg-dim);
+  }
+
+  .move-list {
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+  }
+
+  .move-list div strong {
+    color: var(--accent);
+  }
+
+  /* Battle Screen */
+  .hud-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  @media (max-width: 700px) {
+    .hud-grid {
+      grid-template-columns: 1fr;
+    }
+    .hud-vs {
+      text-align: center;
+    }
+  }
+
+  .fighter-hud {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .fighter-hud.right {
+    text-align: right;
+  }
+
+  .hud-name-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .fighter-hud.right .hud-name-line {
+    flex-direction: row-reverse;
+  }
+
+  .hud-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--fg-bright);
+  }
+
+  .hud-team-dots {
+    display: flex;
+    gap: 4px;
+    font-size: 0.72rem;
+  }
+
+  .team-dot {
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    color: var(--fg-dim);
+  }
+
+  .team-dot.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .team-dot.ko {
+    text-decoration: line-through;
+    opacity: 0.4;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .bar-line {
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-hp-low { color: var(--danger); }
+  .bar-hp-mid { color: var(--accent); }
+  .bar-sp-max { color: var(--accent); font-weight: 700; }
+
+  .hud-vs {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 0 4px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  /* ASCII Stage */
+  .stage {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 12px 10px 8px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    min-height: 112px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    position: relative;
+  }
+
+  .stage-ascii {
+    font-size: clamp(0.76rem, 1.8vw, 0.95rem);
+    line-height: 1.15;
+    white-space: pre;
+    color: var(--fg-bright);
+    text-shadow: var(--glow);
+    transition: transform 0.16s ease;
+  }
+
+  .stage-ascii.hit {
+    animation: hitShake 0.28s linear;
+    color: var(--danger);
+  }
+
+  .stage-ascii.attack-right {
+    animation: lungeRight 0.24s ease;
+  }
+
+  .stage-ascii.attack-left {
+    animation: lungeLeft 0.24s ease;
+  }
+
+  .stage-ascii.super-flash {
+    animation: superPulse 0.4s ease;
+    color: var(--accent);
+  }
+
+  @keyframes hitShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  @keyframes lungeRight {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(22px); }
+  }
+
+  @keyframes lungeLeft {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(-22px); }
+  }
+
+  @keyframes superPulse {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.14); filter: brightness(1.7); }
+  }
+
+  .stage-center {
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--accent);
+    min-width: 84px;
+  }
+
+  .float-pop {
+    font-size: 0.86rem;
+    font-weight: 700;
+    min-height: 1.3em;
+    color: var(--accent);
+  }
+
+  .float-pop.dmg { color: var(--danger); }
+  .float-pop.good { color: var(--info); }
+
+  /* Log */
+  .battle-log {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    height: 195px;
+    overflow-y: auto;
+    font-size: 0.84rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .log-entry {
+    border-left: 2px solid transparent;
+    padding-left: 6px;
+  }
+
+  .log-entry.turn-head {
+    color: var(--fg-dim);
+    border-left-color: var(--border);
+    margin-top: 4px;
+    font-size: 0.78rem;
+  }
+
+  .log-entry.clash {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .log-entry.p1 {
+    color: var(--fg-bright);
+    border-left-color: var(--fg);
+  }
+
+  .log-entry.cpu {
+    color: var(--danger);
+    border-left-color: var(--danger);
+  }
+
+  .log-entry.system {
+    color: var(--info);
+    border-left-color: var(--info);
+    font-weight: 700;
+  }
+
+  .log-entry.super {
+    color: var(--accent);
+    background: rgba(255, 224, 102, 0.09);
+    border-left-color: var(--accent);
+    padding: 3px 6px;
+    font-weight: 700;
+  }
+
+  /* Command Buttons */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+
+  @media (max-width: 720px) {
+    .cmd-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cmd-grid button.cmd-super {
+      grid-column: span 2;
+    }
+  }
+
+  .cmd-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 9px 10px;
+    text-align: left;
+  }
+
+  .cmd-btn .k {
+    font-size: 0.94rem;
+    font-weight: 700;
+  }
+
+  .cmd-btn .d {
+    font-size: 0.72rem;
+    opacity: 0.85;
+    line-height: 1.25;
+  }
+
+  .cmd-hint {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: var(--fg-dim);
+    margin-top: 6px;
+  }
+
+  .next-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--accent);
+    background: rgba(255, 224, 102, 0.09);
+    color: var(--accent);
+  }
+
+  /* Result Screen */
+  .result-panel {
+    text-align: center;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .r-stat {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 10px;
+  }
+
+  .r-stat .v {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .r-stat .l {
+    font-size: 0.75rem;
+    color: var(--fg-dim);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.76);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: 86vh;
+    overflow-y: auto;
+    border: 1px solid var(--fg);
+    background: var(--bg-panel);
+    box-shadow: var(--glow);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .codex-item {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 9px 11px;
+    font-size: 0.82rem;
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .codex-art {
+    white-space: pre;
+    font-size: 0.74rem;
+    line-height: 1.1;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .table-compact {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .table-compact th, .table-compact td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+  }
+
+  .table-compact th {
+    color: var(--accent);
+    background: var(--bg);
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body class="crt-on" data-theme="green">
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <span>[ 히히히95 ]</span>
+      <small>VER 1.995 · 텍스트 전용 대전격투</small>
+    </div>
+    <div class="toolbar-actions">
+      <select id="themeSelect" aria-label="화면 테마 선택">
+        <option value="green">녹색 인광</option>
+        <option value="amber">호박색 CRT</option>
+        <option value="cyan">시안 통신망</option>
+        <option value="mono">흑백 터미널</option>
+      </select>
+      <button id="crtBtn" type="button" title="주사선 효과 켜기/끄기">주사선: 켜짐</button>
+      <button id="muteBtn" type="button" title="효과음 켜기/끄기">소리: 켜짐</button>
+      <button id="helpBtn" type="button">상성/조작</button>
+      <button id="codexBtn" type="button">도감(14)</button>
+      <button id="chronicleBtn" type="button">연대기(95~04)</button>
+    </div>
+  </header>
+
+  <!-- TITLE SCREEN -->
+  <section id="screen-title" class="screen active">
+    <div class="box title-hero">
+      <pre class="ascii-logo">
+  _   _ ___ _   _ ___ _   _ ___    ___  ____
+ | | | |_ _| | | |_ _| | | |_ _|  / _ \| ___|
+ | |_| || || |_| || || |_| || |  | (_) |___ \
+ |  _  || ||  _  || ||  _  || |   \__, |___) |
+ |_| |_|___|_| |_|___|_| |_|___|    /_/|____/
+      ::  히  히  히  9 5  ::</pre>
+      <div class="tagline">"인류가 발전하기 귀찮아서 오직 텍스트 게임만 남은 세계."</div>
+      <div class="boot-lines">
+        <div>&gt; 그래픽 엔진 확인... <span class="hi">귀찮아서 생략함</span></div>
+        <div>&gt; 3D 폴리곤 로딩... <span class="hi">그걸 누가 만듦</span></div>
+        <div>&gt; 14인의 전사 데이터 로드... <span class="hi">완료 (총 3 vs 3 단체전)</span></div>
+        <div>&gt; 명령어 5종 대기... <span class="hi">펀치 / 킥 / 장풍 / 반격기 / 필살기</span></div>
+        <div>&gt; 최종 보스 경고... <span class="hi" style="color:var(--danger);">오메카마마마마 (오로지의 힘 개방!)</span></div>
+      </div>
+      <div class="title-buttons">
+        <button id="startBtn" class="primary" type="button">[ 게임 시작 (Enter) ]</button>
+        <button id="titleCodexBtn" type="button">[ 14인 도감 보기 ]</button>
+        <button id="titleHelpBtn" type="button">[ 규칙과 상성표 ]</button>
+        <button id="titleChronicleBtn" type="button">[ 시리즈 연대기 95~04 ]</button>
+      </div>
+      <div style="font-size:0.78rem; color:var(--fg-dim);" class="blink">▶ 코인 불필요 · 무한 크레딧 모드</div>
+    </div>
+  </section>
+
+  <!-- TEAM SELECT SCREEN -->
+  <section id="screen-select" class="screen">
+    <div class="box">
+      <div class="box-title">
+        <span>&gt; 1단계: 출전할 3명을 고르십시오 (선봉 → 중견 → 대장)</span>
+        <span id="selectCount">0 / 3</span>
+      </div>
+      <div class="team-bar">
+        <div id="teamSlots" class="team-slots"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="randTeamBtn" type="button">무작위 3명</button>
+          <button id="clearTeamBtn" type="button">초기화</button>
+          <button id="confirmTeamBtn" class="primary" type="button" disabled>대전 시작!</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="select-layout">
+      <div class="box">
+        <div class="box-title">
+          <span>&gt; 캐릭터 목록 (14인)</span>
+          <span style="color:var(--fg-dim);">클릭하여 팀에 추가/해제</span>
+        </div>
+        <div id="rosterGrid" class="roster-grid"></div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">
+          <span>&gt; 선택 정보</span>
+          <span id="previewNo" style="color:var(--fg-dim);">#--</span>
+        </div>
+        <div id="previewPanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATTLE SCREEN -->
+  <section id="screen-battle" class="screen">
+    <div class="box">
+      <div class="hud-grid">
+        <!-- P1 HUD -->
+        <div class="fighter-hud">
+          <div class="hud-name-line">
+            <span id="p1Name" class="hud-name">-</span>
+            <span id="p1TeamDots" class="hud-team-dots"></span>
+          </div>
+          <div id="p1HpBar" class="bar-line">HP [----------] 0/0</div>
+          <div id="p1SpBar" class="bar-line">SP [----------] 0%</div>
+        </div>
+
+        <div class="hud-vs">
+          <div id="roundLabel">1차전</div>
+          <div id="turnLabel" style="font-size:0.75rem; color:var(--fg-dim);">TURN 1</div>
+        </div>
+
+        <!-- CPU HUD -->
+        <div class="fighter-hud right">
+          <div class="hud-name-line">
+            <span id="cpuName" class="hud-name">-</span>
+            <span id="cpuTeamDots" class="hud-team-dots"></span>
+          </div>
+          <div id="cpuHpBar" class="bar-line">HP [----------] 0/0</div>
+          <div id="cpuSpBar" class="bar-line">SP [----------] 0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASCII STAGE -->
+    <div class="stage">
+      <div class="stage-side">
+        <div id="p1Pop" class="float-pop"></div>
+        <pre id="p1Art" class="stage-ascii"></pre>
+        <div id="p1Role" style="font-size:0.72rem; color:var(--fg-dim);"></div>
+      </div>
+      <div class="stage-center">
+        <div id="clashBadge" style="font-weight:700; font-size:0.9rem;">VS</div>
+        <div id="clashSub" style="font-size:0.72rem; color:var(--fg-dim); margin-top:2px;">명령 대기 중</div>
+      </div>
+      <div class="stage-side">
+        <div id="cpuPop" class="float-pop"></div>
+        <pre id="cpuArt" class="stage-ascii"></pre>
+        <div id="cpuRole" style="font-size:0.72rem; color:var(--fg-dim);"></div>
+      </div>
+    </div>
+
+    <!-- BATTLE LOG -->
+    <div class="box" style="padding:8px;">
+      <div class="box-title" style="margin-bottom:6px;">
+        <span>&gt; 텍스트 중계창</span>
+        <div style="display:flex; gap:6px;">
+          <button id="reselectBtn" type="button" style="padding:2px 7px; font-size:0.74rem;">팀 재선택</button>
+          <button id="retreatBtn" class="danger" type="button" style="padding:2px 7px; font-size:0.74rem;">기권/타이틀</button>
+        </div>
+      </div>
+      <div id="battleLog" class="battle-log"></div>
+    </div>
+
+    <!-- KO / Next Transition -->
+    <div id="nextBanner" class="next-banner hidden">
+      <span id="nextBannerText">다음 선수가 입장할 준비를 마쳤습니다!</span>
+      <button id="nextFighterBtn" class="primary" type="button">다음 선수 출전 (Enter)</button>
+    </div>
+
+    <!-- COMMAND PANEL -->
+    <div id="cmdPanel" class="box" style="padding:10px;">
+      <div id="cmdGrid" class="cmd-grid"></div>
+      <div class="cmd-hint">
+        <span>상성: [펀치] &gt; [장풍] &gt; [킥] &gt; [펀치] · [반격기]는 펀치·킥 반사 (장풍에 취약) · [필살기] SP 100</span>
+        <span>단축키: 1~5 선택</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT SCREEN -->
+  <section id="screen-result" class="screen">
+    <div class="box result-panel">
+      <pre id="resultBanner" class="ascii-logo"></pre>
+      <div id="resultHeadline" class="tagline"></div>
+      <div id="resultSub" style="font-size:0.86rem; color:var(--fg-dim); max-width:560px;"></div>
+      <div id="resultStats" class="result-stats"></div>
+      <div id="resultTeams" style="font-size:0.82rem; color:var(--fg); border:1px dashed var(--border); padding:8px 14px; width:100%; max-width:600px;"></div>
+      <div class="title-buttons">
+        <button id="rematchBtn" class="primary" type="button">[ 같은 팀으로 재도전 ]</button>
+        <button id="newTeamBtn" type="button">[ 팀 다시 짜기 ]</button>
+        <button id="resultTitleBtn" type="button">[ 타이틀로 ]</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL: HELP / CODEX -->
+<div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="box-title">
+      <span id="modalTitle">안내</span>
+      <button id="modalCloseBtn" type="button">닫기 (ESC)</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---- 14 Fighters ----
+  const FIGHTERS = [
+    {
+      id: 'goldendwarf',
+      no: '01',
+      name: '골든드워프',
+      role: '파워슈트 빠루 전사',
+      desc: '수염이 멋진 파워슈트를 입은 빠루를 든 드워프이다.',
+      hp: 145, atk: 24, def: 16, spd: 11,
+      art: [
+        '  ,===[#]===  ',
+        '  (≡|o o|≡)┘  ',
+        '  /===┴===\\   '
+      ].join('\n'),
+      moves: {
+        punch: { name: '수염 박치기 펀치', log: '멋진 수염이 휘날리며 육중한 파워슈트 주먹이 꽂힌다!' },
+        kick: { name: '강철 부츠 찍기', log: '낮은 무게중심에서 강철 장화가 정강이를 매섭게 후려친다!' },
+        fire: { name: '빠루 투척(회수형)', log: '번쩍이는 빠루가 회전하며 날아가 적의 턱을 찍고 돌아온다!' },
+        counter: { name: '빠루 받아치기', log: '들고 있던 빠루로 공격을 튕겨내고 곧장 후두부를 가격한다!' },
+        super: { name: '황금 빠루 대분쇄', log: '파워슈트 출력 MAX! 빠루가 황금빛으로 달아오르며 화면의 텍스트가 흔들릴 만큼 내려찍는다!' }
+      }
+    },
+    {
+      id: 'nininini',
+      no: '02',
+      name: '니니니니',
+      role: '연두색 슈트 팔라딘',
+      desc: '금발의 연두색 폴아웃 시리즈에 나올것 같은 파워드 슈트를 입은 팔라딘이다.',
+      hp: 150, atk: 22, def: 18, spd: 10,
+      art: [
+        '   [=°□°=]    ',
+        '  ╔╣█████╠╗   ',
+        '   ╚══┴══╝    '
+      ].join('\n'),
+      moves: {
+        punch: { name: '유압 건틀릿 정권', log: '치이익— 유압음이 울리며 연두색 파워 아머 주먹이 쇄도한다!' },
+        kick: { name: '벙커 버스터 킥', log: '강화 장갑의 추진력을 실어 묵직한 발차기를 꽂아 넣는다!' },
+        fire: { name: '플라즈마 탄환', log: '슈트 어깨 포드에서 녹색 플라즈마 구슬이 퍽! 하고 날아간다!' },
+        counter: { name: '장갑 패링', log: '두꺼운 연두색 장갑이 공격을 무시하듯 받아낸 뒤 반격한다!' },
+        super: { name: '성전사의 핵융합 코어', log: '등 뒤 코어가 굉음을 내며 폭발! 전술 성경 한 구절과 함께 눈부신 연두색 섬광이 쏟아진다!' }
+      }
+    },
+    {
+      id: 'didididi',
+      no: '03',
+      name: '디디디디',
+      role: '애꾸눈 방화·폭파광',
+      desc: '핑크색 머리의 애꾸눈 방화광, 폭파광이며 마법사같은 천옷을 입었다.',
+      hp: 118, atk: 26, def: 11, spd: 16,
+      art: [
+        '   /▲▲▲▲\\     ',
+        '   (X ◉ ) *   ',
+        '  /~▓▓▓▓~\\    '
+      ].join('\n'),
+      moves: {
+        punch: { name: '점화 펀치', log: '천옷 소매에서 불꽃이 튀는 손바닥이 정신없이 날아온다!' },
+        kick: { name: '다이너마이트 로우킥', log: '발끝에 묶은 불발탄이 펑! 하고 스파크를 튀기며 터진다!' },
+        fire: { name: '미친 폭죽 세례', log: '핑크색 머리가 흩날리며 수상한 폭탄 뭉치가 포물선을 그린다!' },
+        counter: { name: '유인 기폭', log: '때린 줄 알았지? 방금 밟은 건 신관이 뽑힌 폭약이었다!' },
+        super: { name: '오늘은 다 태우는 날!', log: '애꾸눈이 번뜩인다! 연쇄 폭파가 텍스트 창 전체를 시뻘겋게 물들이며 대폭발을 일으킨다!' }
+      }
+    },
+    {
+      id: 'riririri',
+      no: '04',
+      name: '리리리리',
+      role: '빙결 강화의수 아군',
+      desc: '하늘색 머리에 흰 옷을 입었고 강화 의수에서 얼음이 나오는 강한 아군이다.',
+      hp: 132, atk: 23, def: 15, spd: 15,
+      art: [
+        '   ≈(•.•)≈    ',
+        '  /[ 흰옷 ]❄  ',
+        '   ┘ || └     '
+      ].join('\n'),
+      moves: {
+        punch: { name: '서리 의수 잽', log: '강화 의수가 냉기를 뿜으며 매끄러운 잽을 날린다!' },
+        kick: { name: '고드름 돌려차기', log: '흰 옷자락이 펄럭이며 차가운 발끝이 옆구리를 스친다!' },
+        fire: { name: '빙결 파동', log: '의수 노즐이 열리며 뾰족한 얼음 파편이 연달아 사출된다!' },
+        counter: { name: '빙벽 리다이렉트', log: '순간적으로 생성된 얼음 방패가 공격을 튕겨내고 반격한다!' },
+        super: { name: '절대영도 오르카', log: '의수 출력 해제! 주변 공기가 단숨에 얼어붙으며 거대한 빙하가 적을 덮친다!' }
+      }
+    },
+    {
+      id: 'mamamama',
+      no: '05',
+      name: '마마마마',
+      role: '전신무장 군인',
+      desc: '수십가지 총이 내장된 슈트 조끼를 입은 군인이다.',
+      hp: 130, atk: 24, def: 14, spd: 14,
+      art: [
+        '   _[•_•]_    ',
+        '  ╫[≡≡≡≡≡]╫   ',
+        '   /|| ||\\    '
+      ].join('\n'),
+      moves: {
+        punch: { name: '개머리판 펀치', log: '조끼에서 꺼낸 권총 손잡이로 빈틈을 빠르게 가격한다!' },
+        kick: { name: '택티컬 니킥', log: '군용 워커가 복부에 정확히 꽂힌다!' },
+        fire: { name: '3점사 일제 사격', log: '조끼 틈에서 소총·기관단총·산탄총이 번갈아 불을 뿜는다!' },
+        counter: { name: '근접 제압 사격', log: '상대의 움직임을 읽고 품 속 숨겨둔 샷건을 영거리로 갈긴다!' },
+        super: { name: '전탄 발사: 조끼 개방', log: '조끼의 지퍼 27개가 동시에 열린다! 수십 정의 총구가 화망을 그리며 전장을 뒤덮는다!' }
+      }
+    },
+    {
+      id: 'bebebebe',
+      no: '06',
+      name: '베베베베',
+      role: '비밀결사 파워피스트 사서',
+      desc: '비밀결사의 사서다. 주먹에는 적을 날려버리는 파워피스트를 꼈다.',
+      hp: 134, atk: 25, def: 14, spd: 13,
+      art: [
+        '   (▪‿▪)⌐     ',
+        '  [■]≡≡≡[■]   ',
+        '   /║책║\\     '
+      ].join('\n'),
+      moves: {
+        punch: { name: '정숙 요청 훅', log: '파워피스트가 웅— 울리며 "조용히 하세요"와 함께 턱을 때린다!' },
+        kick: { name: '연체료 징수 킥', log: '묵직한 구두가 정강이를 찍으며 연체 이자를 받아낸다!' },
+        fire: { name: '충격파 페이지', log: '파워피스트를 허공에 내지르자 책장이 찢어질 듯한 충격파가 날아간다!' },
+        counter: { name: '열람 금지 카운터', log: '고개를 젓더니 파워피스트로 정면 공격을 통째로 날려버린다!' },
+        super: { name: '금서 해방: 아카이브 임팩트', log: '비밀결사 인장이 빛난다! 상대를 저 멀리 서가 끝까지 날려버리는 일격이 터진다!' }
+      }
+    },
+    {
+      id: 'seuseuseuseu',
+      no: '07',
+      name: '스스스스',
+      role: '아이돌이자 전사',
+      desc: '아이돌 이자 전사다.',
+      hp: 122, atk: 23, def: 13, spd: 18,
+      art: [
+        '   ★(≧∀≦)★    ',
+        '   /|♪ ⚔|\\    ',
+        '   / \\ / \\    '
+      ].join('\n'),
+      moves: {
+        punch: { name: '반짝 윙크 잽', log: '관객을 향한 윙크 뒤에 날카로운 정권이 숨어 있었다!' },
+        kick: { name: '앵콜 스핀 킥', log: '무대 안무처럼 한 바퀴 회전하며 상큼하게 발차기를 꽂는다!' },
+        fire: { name: '마이크 음파포', log: '스포트라이트와 함께 고음 성량이 텍스트 파동이 되어 날아간다!' },
+        counter: { name: '스포트라이트 회피', log: '화려한 포즈로 공격을 흘려보내고 리듬에 맞춰 반격한다!' },
+        super: { name: '피날레 라이브: 앙코르 슬래시', log: '응원봉 물결이 터져 나온다! 전설의 아이돌 스텝과 전사의 일격이 완벽하게 맞물린다!' }
+      }
+    },
+    {
+      id: 'aeaeaeae',
+      no: '08',
+      name: '애애애애',
+      role: '초록 불꽃의 순한 친구',
+      desc: '속을 알 수 없는 초록 불을 쏘는 그런 애다. 사실 착하다는 반전이 있다.',
+      hp: 128, atk: 22, def: 14, spd: 15,
+      art: [
+        '   ( -_-)     ',
+        '  ~{▒}≡≡≡*    ',
+        '   /    \\     '
+      ].join('\n'),
+      moves: {
+        punch: { name: '어정쩡한 펀치', log: '무표정으로 손을 뻗었는데 의외로 초록 불꽃이 붙어 아팠다!' },
+        kick: { name: '조심스러운 킥', log: '세게 차려다 살짝 힘 조절을 해줬는데 그래도 아프다!' },
+        fire: { name: '초록 불씨 쏘기', log: '알 수 없는 표정으로 초록색 불꽃을 슈욱— 날린다!' },
+        counter: { name: '따뜻한 방어 불꽃', log: '초록 불꽃이 상대를 밀쳐내고는 속으로 "미안해..." 하고 생각한다.' },
+        super: { name: '진심의 초록 유성', log: '드넓은 초록 화염이 하늘을 수놓는다. 다친 상대에게 몰래 반창고를 건네는 반전 매력이 빛난다!' }
+      }
+    },
+    {
+      id: 'jijijiji',
+      no: '09',
+      name: '지지지지',
+      role: '선행을 참는 화염 마녀',
+      desc: '세상을 불태우고 싶은 욕망을 참고 착한 일을 하는 마녀다.',
+      hp: 124, atk: 25, def: 12, spd: 16,
+      art: [
+        '    _/\\_      ',
+        '   (•̀⌄•́)🔥   ',
+        '   /▓망토▓\\   '
+      ].join('\n'),
+      moves: {
+        punch: { name: '인내의 지팡이 톡', log: '분노를 꾹 누른 채 마법 지팡이로 정중하지만 아프게 때린다!' },
+        kick: { name: '선행 강제 킥', log: '"착하게 살자!"를 외치며 날카로운 킥을 날린다!' },
+        fire: { name: '절제된 불덩이', log: '세상을 다 태우고 싶지만 딱 이만큼만 줄여서 날린다!' },
+        counter: { name: '화마 억제 반사', log: '참고 있던 불씨가 순간 튀어 올라 공격자를 거세게 그을린다!' },
+        super: { name: '오늘은 딱 한 번만!', log: '모자 챙이 흔들린다! 꾹 눌러왔던 화염 욕망이 한꺼번에 폭주하며 전장이 불바다가 된다!' }
+      }
+    },
+    {
+      id: 'cheucheucheucheu',
+      no: '10',
+      name: '츠츠츠츠',
+      role: '보라 기계정장 조폭 두목',
+      desc: '보라색 기계 슈트같은 정장을 입은 조폭 두목이다.',
+      hp: 142, atk: 24, def: 16, spd: 12,
+      art: [
+        '   ┌[▼_▼]┐    ',
+        '  ╬║▓▓▓║╬     ',
+        '   ╚╝ ╚╝      '
+      ].join('\n'),
+      moves: {
+        punch: { name: '보스 어퍼컷', log: '보라색 기계 정장 어깨장갑이 번쩍이며 위협적인 어퍼컷이 터진다!' },
+        kick: { name: '영역 침범 킥', log: '구두코에서 기계 보조력이 작동하며 배를 묵직하게 찬다!' },
+        fire: { name: '합법적 경고 빔', log: '넥타이 핀에서 보라색 기계 빔이 찍! 하고 뻗어 나간다!' },
+        counter: { name: '의리 있는 되갚음', log: '"내가 한 대 맞으면 세 대 갚는 주의야." 깔끔한 역공이 들어간다!' },
+        super: { name: '조직 총동원: 퍼플 리퀴데이션', log: '정장이 완전 전개 모드로 변형된다! 보라색 기계 광선과 함께 공포의 일격이 꽂힌다!' }
+      }
+    },
+    {
+      id: 'kekekeke',
+      no: '11',
+      name: '케케케케',
+      role: '붉은 글러브 화염 파이터',
+      desc: '붉은 글러브에서 불을 쏘는 머리가 희고 피부가 검은 사람이다.',
+      hp: 126, atk: 25, def: 13, spd: 17,
+      art: [
+        '   ≈(•̀_•́)≈    ',
+        '  (●)≡≡≡(●)   ',
+        '   / || \\     '
+      ].join('\n'),
+      moves: {
+        punch: { name: '크림슨 스트레이트', log: '붉은 글러브가 잔상을 남기며 불꽃 직격을 날린다!' },
+        kick: { name: '화염 스윕 킥', log: '낮게 파고들어 발목을 훑으며 불똥을 흩뿌린다!' },
+        fire: { name: '홍염 글러브 포격', log: '흰 머리가 불빛에 반짝이며 붉은 글러브에서 화염구가 튀어나온다!' },
+        counter: { name: '불꽃 크로스 카운터', log: '가드 대신 정면에서 붉은 글러브를 내밀어 카운터를 터뜨린다!' },
+        super: { name: '인페르노 컴비네이션', log: '초고속 붉은 연타 끝에 거대한 화염 어퍼가 하늘을 찌른다!' }
+      }
+    },
+    {
+      id: 'teuteuteuteu',
+      no: '12',
+      name: '트트트트',
+      role: '팔 레이저 우주비행사',
+      desc: '우주비행사다. 팔에서 레이저가 나간다.',
+      hp: 136, atk: 23, def: 15, spd: 13,
+      art: [
+        '   ( [===] )  ',
+        '  /[ 우주 ]═► ',
+        '   └┘   └┘    '
+      ].join('\n'),
+      moves: {
+        punch: { name: '무중력 너클', log: '둔해 보였는데 반동 추진으로 의외로 빠른 펀치가 꽂힌다!' },
+        kick: { name: '달 표면 스텝 킥', log: '둥실 뜨는 듯하더니 중력을 무시한 발차기가 날아온다!' },
+        fire: { name: '암 레이저 조사', log: '지이잉— 우주복 오른팔에서 고출력 레이저가 직선으로 뻗는다!' },
+        counter: { name: '생존 수칙 4조', log: '방호 헬멧에 튕겨낸 뒤 팔 레이저로 정확히 요격한다!' },
+        super: { name: '궤도 폭격 레이저', log: '산소 탱크 에너지를 팔에 집중! 성층권을 뚫을 듯한 초대형 빔이 화면을 가로지른다!' }
+      }
+    },
+    {
+      id: 'paul',
+      no: '13',
+      name: '폴',
+      role: '무채색 한국인 궁수',
+      desc: '무채색 옷을 입는 한국인 궁수다.',
+      hp: 120, atk: 24, def: 13, spd: 19,
+      art: [
+        '   ( •_• )    ',
+        '  /| 옷  |)»  ',
+        '   /   \\      '
+      ].join('\n'),
+      moves: {
+        punch: { name: '활대 밀치기', log: '침착한 표정으로 활대를 돌려 상대의 중심을 무너뜨린다!' },
+        kick: { name: '단정한 앞차기', log: '무채색 도복 자락이 스치며 정석적인 앞차기가 꽂힌다!' },
+        fire: { name: '정밀 속사', log: '팽팽히 당겨진 시위가 튕기며 소리 없는 화살이 날아간다!' },
+        counter: { name: '한 호흡 회피', log: '반 박자 먼저 읽고 물러난 뒤 가까운 거리에서 화살을 쏜다!' },
+        super: { name: '정중앙 10점: 만월시', log: '모든 소음이 멎는다. 무채색 그림자 속에서 쏜 단 한 발의 화살이 정중앙을 꿰뚫는다!' }
+      }
+    },
+    {
+      id: 'hihihihi',
+      no: '14',
+      name: '히히히히',
+      role: '분홍 털 큰 여우',
+      desc: '분홍 털과 하얀 옷을 입은 큰 여우다.',
+      hp: 138, atk: 24, def: 14, spd: 17,
+      art: [
+        '   /\\   /\\    ',
+        '  ( ^ ω ^ )   ',
+        '  ≈[ 흰옷 ]≈  '
+      ].join('\n'),
+      moves: {
+        punch: { name: '폭신 솜방망이 펀치', log: '귀여운 분홍 앞발 같지만 체급이 커서 생각보다 엄청 아프다!' },
+        kick: { name: '꼬리 후려치기', log: '하얀 옷 사이로 거대한 분홍 꼬리가 휘둘러진다!' },
+        fire: { name: '여우 구슬 던지기', log: '"히히히!" 웃음소리와 함께 반짝이는 분홍 빛 구슬이 날아간다!' },
+        counter: { name: '유유자적 꼬리막기', log: '폭신한 분홍 털로 충격을 흡수하고 재빠르게 물고 늘어진다!' },
+        super: { name: '타이틀 주인공의 난무', log: '히히히히의 진짜 모습! 분홍 털과 하얀 옷자락이 폭풍처럼 휘몰아치며 95년의 전설을 쓴다!' }
+      }
+    }
+  ];
+
+  // ---- Final Boss: 오메카마마마마 ----
+  const BOSS_OMEKA = {
+    id: 'omekamamamama',
+    no: 'BOSS',
+    name: '오메카마마마마',
+    role: '오로지 힘의 마마마마',
+    desc: '마마마마가 오로지의 힘으로 강해진 히히히95의 최종 보스. 조끼 속 수십 정의 총이 어둠의 기운을 뿜는다.',
+    hp: 215, atk: 28, def: 17, spd: 16,
+    isBoss: true,
+    art: [
+      '  ╔═[◈▼_▼◈]═╗ ',
+      '  ╬║▓▓▓Ω▓▓▓║╬ ',
+      '  ╚╦╩╩╩╩╩╩╦╝  '
+    ].join('\n'),
+    moves: {
+      punch: { name: '오로지 개머리판 강타', log: '검은 번개가 감긴 조끼에서 튀어나온 총구가 턱을 내려찍는다!' },
+      kick: { name: '흑화 택티컬 니킥', log: '오로지의 기운이 실린 군용 워커가 복부를 꿰뚫듯 꽂힌다!' },
+      fire: { name: '암흑 전탄 사격', log: '수십 정의 총구가 시뻘건 텍스트 탄막을 동시에 쏟아붓는다!' },
+      counter: { name: '사악한 영거리 반격', log: '기다렸다는 듯 어둠의 샷건을 영거리로 발사하며 공격을 되돌려준다!' },
+      super: { name: '오메가 오로지 조끼 대개방', log: '하늘이 갈라진다! 오로지의 힘을 품은 조끼의 모든 총구가 화면 전체를 잿더미로 만든다!' }
+    }
+  };
+
+  // ---- Series Chronicle (히히히95 ~ 히히히04) ----
+  const CHRONICLES = [
+    { year: '히히히95', genre: '3v3 텍스트 대전격투', hero: '플레이어 팀 (14인 중 3인)', boss: '오메카마마마마', note: '마마마마가 오로지의 힘으로 강해진 버전이 최종 보스로 난입!' },
+    { year: '히히히96', genre: '텍스트 대전격투', hero: '14인의 전사들', boss: '케케케케닛츠', note: '붉은 글러브 대신 바람과 불을 다루는 듯한 공포의 보스 등장.' },
+    { year: '히히히97', genre: '텍스트 대전격투', hero: '14인의 전사들', boss: '히히히히', note: '드디어 밝혀진 오로지의 진짜 정체는 분홍 털과 하얀 옷의 큰 여우였다!' },
+    { year: '히히히98', genre: '갑자기 FPS', hero: '골든드워프', boss: '텍스트 드림매치', note: '왜인지 모르겠지만 장르가 갑자기 1인칭 슈팅(FPS)으로 급변한다.' },
+    { year: '히히히99', genre: '4v4 텍스트 대전격투', hero: '케케케케', boss: '트트트트리자리드', note: '팀원이 4명으로 늘어나고, 우주비행사 계보의 거대 보스가 강림!' },
+    { year: '히히히00', genre: '4v4 텍스트 대전격투', hero: '케케케케', boss: '지지지로', note: '세상을 불태우고 싶은 욕망을 참던 마녀가 결국 한계를 넘긴 걸까?' },
+    { year: '히히히01', genre: '4v4 텍스트 대전격투', hero: '케케케케', boss: '이그니스스스스', note: '시리즈 최강의 불꽃과 허세(?)를 자랑하는 최종 보스 등장.' },
+    { year: '히히히02', genre: '갑자기 메탈슬러그풍', hero: '마마마마', boss: '폴', note: '조끼에 총이 수십 개나 있으니 메탈슬러그가 될 수밖에! 보스는 무채색 한국인 궁수 폴.' },
+    { year: '히히히03', genre: '텍스트 대전격투', hero: '애애애애', boss: '디디디디', note: '사실 착한 초록 불꽃 애애애애가 핑크 머리 방화·폭파광 디디디디에 맞선다!' },
+    { year: '히히히04', genre: '텍스트 대전격투', hero: '리리리리자베스', boss: '애애애애', note: '빙결 강화 의수 계보의 주인공 리리리리자베스와 보스가 된 애애애애의 대결!' }
+  ];
+
+  const ACTIONS = [
+    { id: 'punch', key: '1', label: '펀치', short: '빠름 · 장풍 파훼 · SP+18', spCost: 0, spGain: 18, mult: 1.0 },
+    { id: 'kick', key: '2', label: '킥', short: '강함 · 펀치 압박 · SP+14', spCost: 0, spGain: 14, mult: 1.18 },
+    { id: 'fire', key: '3', label: '장풍', short: '원거리 · 반격/킥 견제 · SP+22', spCost: 0, spGain: 22, mult: 0.96 },
+    { id: 'counter', key: '4', label: '반격기', short: '펀치·킥 반사 (장풍 취약)', spCost: 0, spGain: 10, mult: 0.0 },
+    { id: 'super', key: '5', label: '필살기', short: 'SP 100 · 일반기 전부 돌파!', spCost: 100, spGain: 0, mult: 2.05 }
+  ];
+
+  // ---- Audio (Web Audio API Retro Synth) ----
+  const Sound = (() => {
+    let ctx = null;
+    let muted = false;
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, dur, type = 'square', gain = 0.06, slideTo = null) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      g.gain.setValueAtTime(gain, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    return {
+      isMuted: () => muted,
+      toggle: () => { muted = !muted; return muted; },
+      blip: () => tone(660, 0.055, 'square', 0.04, 880),
+      select: () => tone(520, 0.09, 'triangle', 0.06, 780),
+      hit: () => tone(210, 0.12, 'sawtooth', 0.08, 70),
+      fire: () => tone(420, 0.16, 'triangle', 0.06, 180),
+      counter: () => { tone(880, 0.07, 'square', 0.06, 1320); setTimeout(() => tone(1170, 0.11, 'square', 0.05, 660), 65); },
+      super: () => { tone(240, 0.14, 'sawtooth', 0.08, 680); setTimeout(() => tone(680, 0.25, 'square', 0.08, 120), 120); },
+      ko: () => { tone(320, 0.18, 'sawtooth', 0.09, 140); setTimeout(() => tone(180, 0.32, 'sawtooth', 0.09, 60), 160); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.14, 'square', 0.05), i * 95)); },
+      lose: () => { [330, 294, 247, 196].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'triangle', 0.06), i * 120)); }
+    };
+  })();
+
+  // ---- State ----
+  const state = {
+    screen: 'title',
+    selectedIds: ['hihihi', 'paul', 'goldendwarf'], // prefill valid default? Wait: check id spelling
+    focusedId: 'goldendwarf',
+    p1Team: [],
+    cpuTeam: [],
+    p1Idx: 0,
+    cpuIdx: 0,
+    turn: 1,
+    locked: false,
+    waitingNext: false,
+    bossActive: false,
+    stats: { turns: 0, counters: 0, supers: 0, wins: 0 }
+  };
+  // Fix typo in default preselection -> keep empty initially so player picks 3 freshly, with quick random button!
+  state.selectedIds = [];
+
+  // ---- Helpers ----
+  const $ = (id) => document.getElementById(id);
+  const byId = (id) => FIGHTERS.find((f) => f.id === id);
+
+  function makeInstance(fighter) {
+    return {
+      ...fighter,
+      curHp: fighter.hp,
+      sp: 30 // start with 30 SP so supers happen briskly
+    };
+  }
+
+  function makeBar(cur, max, len = 10, fill = '█', empty = '░') {
+    const ratio = Math.max(0, Math.min(1, max > 0 ? cur / max : 0));
+    const n = Math.round(ratio * len);
+    return fill.repeat(n) + empty.repeat(len - n);
+  }
+
+  function showScreen(name) {
+    state.screen = name;
+    document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+    $(`screen-${name}`).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function addLog(text, cls = '') {
+    const log = $('battleLog');
+    const div = document.createElement('div');
+    div.className = `log-entry ${cls}`;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function clearLog() {
+    $('battleLog').innerHTML = '';
+  }
+
+  function randomCpuTeam(excludeIds = []) {
+    const pool = FIGHTERS.filter((f) => !excludeIds.includes(f.id));
+    const src = pool.length >= 3 ? [...pool] : [...FIGHTERS];
+    const picked = [];
+    for (let i = 0; i < 3; i++) {
+      const idx = Math.floor(Math.random() * src.length);
+      picked.push(src.splice(idx, 1)[0].id);
+    }
+    return picked;
+  }
+
+  // ---- Team Select Rendering ----
+  function renderSelect() {
+    $('selectCount').textContent = `${state.selectedIds.length} / 3`;
+    $('confirmTeamBtn').disabled = state.selectedIds.length !== 3;
+
+    const slotsEl = $('teamSlots');
+    const labels = ['선봉', '중견', '대장'];
+    slotsEl.innerHTML = '';
+    labels.forEach((lbl, idx) => {
+      const fid = state.selectedIds[idx];
+      const div = document.createElement('div');
+      div.className = 'slot-pill' + (fid ? ' filled' : '');
+      if (fid) {
+        const f = byId(fid);
+        div.innerHTML = `<span>${lbl}: <strong>${f.name}</strong></span>`;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.textContent = '×';
+        rm.title = `${f.name} 제외`;
+        rm.addEventListener('click', () => {
+          Sound.blip();
+          state.selectedIds = state.selectedIds.filter((id) => id !== fid);
+          renderSelect();
+        });
+        div.appendChild(rm);
+      } else {
+        div.textContent = `${lbl}: [비어있음]`;
+      }
+      slotsEl.appendChild(div);
+    });
+
+    const grid = $('rosterGrid');
+    grid.innerHTML = '';
+    FIGHTERS.forEach((f) => {
+      const selIdx = state.selectedIds.indexOf(f.id);
+      const card = document.createElement('div');
+      card.className = 'char-card' + (selIdx !== -1 ? ' selected' : '');
+      card.innerHTML = `
+        ${selIdx !== -1 ? `<span class="slot-badge">${labels[selIdx]}</span>` : ''}
+        <div class="num">#${f.no}</div>
+        <div class="name">${f.name}</div>
+        <div class="role">${f.role}</div>
+        <div class="mini-stats">HP ${f.hp} · 공 ${f.atk} · 수 ${f.def} · 속 ${f.spd}</div>
+      `;
+      card.addEventListener('mouseenter', () => {
+        state.focusedId = f.id;
+        renderPreview();
+      });
+      card.addEventListener('click', () => {
+        state.focusedId = f.id;
+        const pos = state.selectedIds.indexOf(f.id);
+        if (pos !== -1) {
+          state.selectedIds.splice(pos, 1);
+          Sound.blip();
+        } else if (state.selectedIds.length < 3) {
+          state.selectedIds.push(f.id);
+          Sound.select();
+        } else {
+          state.selectedIds.shift();
+          state.selectedIds.push(f.id);
+          Sound.select();
+        }
+        renderSelect();
+      });
+      grid.appendChild(card);
+    });
+
+    renderPreview();
+  }
+
+  function renderPreview() {
+    const f = byId(state.focusedId) || FIGHTERS[0];
+    $('previewNo').textContent = `#${f.no}`;
+    $('previewPanel').innerHTML = `
+      <pre class="preview-art">${f.art}</pre>
+      <div style="margin-top:8px;">
+        <div style="font-size:1.05rem; font-weight:700; color:var(--fg-bright);">${f.name}</div>
+        <div style="font-size:0.78rem; color:var(--info); margin-bottom:4px;">${f.role}</div>
+        <div style="font-size:0.82rem; color:var(--fg); margin-bottom:8px;">${f.desc}</div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:3px;">
+        <div class="stat-row"><span class="lbl">체력</span><span>[${makeBar(f.hp, 160, 12)}] ${f.hp}</span></div>
+        <div class="stat-row"><span class="lbl">공격</span><span>[${makeBar(f.atk, 30, 12)}] ${f.atk}</span></div>
+        <div class="stat-row"><span class="lbl">수비</span><span>[${makeBar(f.def, 22, 12)}] ${f.def}</span></div>
+        <div class="stat-row"><span class="lbl">속도</span><span>[${makeBar(f.spd, 22, 12)}] ${f.spd}</span></div>
+      </div>
+      <div class="move-list">
+        <div><strong>[펀치]</strong> ${f.moves.punch.name}</div>
+        <div><strong>[킥]</strong> ${f.moves.kick.name}</div>
+        <div><strong>[장풍]</strong> ${f.moves.fire.name}</div>
+        <div><strong>[반격기]</strong> ${f.moves.counter.name}</div>
+        <div><strong>[필살기]</strong> ${f.moves.super.name}</div>
+      </div>
+    `;
+  }
+
+  // ---- Start Match ----
+  function startMatch() {
+    if (state.selectedIds.length !== 3) return;
+    state.p1Team = state.selectedIds.map((id) => makeInstance(byId(id)));
+    const cpuIds = randomCpuTeam(state.selectedIds);
+    state.cpuTeam = cpuIds.map((id) => makeInstance(byId(id)));
+    state.p1Idx = 0;
+    state.cpuIdx = 0;
+    state.turn = 1;
+    state.locked = false;
+    state.waitingNext = false;
+    state.bossActive = false;
+    state.stats = { turns: 0, counters: 0, supers: 0, wins: 0 };
+
+    clearLog();
+    showScreen('battle');
+    $('nextBanner').classList.add('hidden');
+    $('cmdPanel').classList.remove('hidden');
+
+    addLog('====================================', 'system');
+    addLog(`대전 개시! 1P [${state.p1Team.map((f) => f.name).join(' → ')}]`, 'system');
+    addLog(`상대 CPU [${state.cpuTeam.map((f) => f.name).join(' → ')}]`, 'system');
+    addLog(`${p1().name} vs ${cpu().name} — 파이트!`, 'clash');
+
+    $('p1Pop').textContent = '';
+    $('cpuPop').textContent = '';
+    $('clashBadge').textContent = 'VS';
+    $('clashSub').textContent = '명령 대기 중';
+
+    renderBattle();
+  }
+
+  function p1() { return state.p1Team[state.p1Idx]; }
+  function cpu() { return state.cpuTeam[state.cpuIdx]; }
+
+  function renderTeamDots(team, activeIdx) {
+    return team.map((f, i) => {
+      const cls = f.curHp <= 0 ? 'ko' : (i === activeIdx ? 'active' : '');
+      const label = f.isBoss ? '보' : (['선', '중', '대'][i] || '보');
+      return `<span class="team-dot ${cls}" title="${f.name} (${f.curHp}/${f.hp})">${label}:${f.name.slice(0, 2)}</span>`;
+    }).join('');
+  }
+
+  function hpClass(cur, max) {
+    const r = cur / max;
+    if (r <= 0.3) return 'bar-hp-low';
+    if (r <= 0.6) return 'bar-hp-mid';
+    return '';
+  }
+
+  function renderBattle() {
+    const a = p1();
+    const b = cpu();
+    const matchNo = state.p1Idx + state.cpuIdx + 1;
+    $('roundLabel').textContent = b.isBoss ? 'FINAL BOSS' : `${matchNo}차전`;
+    $('turnLabel').textContent = `TURN ${state.turn}`;
+
+    $('p1Name').textContent = a.name;
+    $('p1TeamDots').innerHTML = renderTeamDots(state.p1Team, state.p1Idx);
+    $('p1HpBar').className = `bar-line ${hpClass(a.curHp, a.hp)}`;
+    $('p1HpBar').textContent = `HP [${makeBar(a.curHp, a.hp, 12)}] ${a.curHp}/${a.hp}`;
+    $('p1SpBar').className = `bar-line ${a.sp >= 100 ? 'bar-sp-max' : ''}`;
+    $('p1SpBar').textContent = `SP [${makeBar(a.sp, 100, 12)}] ${a.sp}%${a.sp >= 100 ? ' ★MAX' : ''}`;
+
+    $('cpuName').textContent = b.name;
+    $('cpuTeamDots').innerHTML = renderTeamDots(state.cpuTeam, state.cpuIdx);
+    $('cpuHpBar').className = `bar-line ${hpClass(b.curHp, b.hp)}`;
+    $('cpuHpBar').textContent = `${b.curHp}/${b.hp} [${makeBar(b.curHp, b.hp, 12)}] HP`;
+    $('cpuSpBar').className = `bar-line ${b.sp >= 100 ? 'bar-sp-max' : ''}`;
+    $('cpuSpBar').textContent = `${b.sp >= 100 ? 'MAX★ ' : ''}${b.sp}% [${makeBar(b.sp, 100, 12)}] SP`;
+
+    $('p1Art').textContent = a.art;
+    $('cpuArt').textContent = b.art;
+    $('p1Role').textContent = a.role;
+    $('cpuRole').textContent = b.role;
+
+    const cmdGrid = $('cmdGrid');
+    cmdGrid.innerHTML = '';
+    ACTIONS.forEach((act) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSuper = act.id === 'super';
+      const canUse = !state.locked && !state.waitingNext && a.sp >= act.spCost;
+      btn.className = 'cmd-btn' + (isSuper ? ' primary cmd-super' : '');
+      btn.disabled = !canUse;
+      btn.innerHTML = `
+        <span class="k">[${act.key}] ${act.label}${isSuper && a.sp >= 100 ? ' ★' : ''}</span>
+        <span class="d">${isSuper ? a.moves.super.name : a.moves[act.id].name}</span>
+        <span class="d" style="color:var(--fg-dim);">${act.short}</span>
+      `;
+      btn.addEventListener('click', () => executeTurn(act.id));
+      cmdGrid.appendChild(btn);
+    });
+  }
+
+  // ---- AI Choice ----
+  function pickCpuAction(self, opp) {
+    if (self.sp >= 100 && Math.random() < 0.65) return 'super';
+    const r = Math.random();
+    if (opp.sp >= 100 && r < 0.12) return 'counter'; // sometimes blunders
+    if (r < 0.27) return 'punch';
+    if (r < 0.52) return 'kick';
+    if (r < 0.78) return 'fire';
+    return 'counter';
+  }
+
+  // ---- Combat Math ----
+  function calcDamage(attacker, defender, actionId, bonusMult = 1.0) {
+    const act = ACTIONS.find((x) => x.id === actionId);
+    const baseMult = actionId === 'counter' ? 1.35 : act.mult;
+    const raw = (attacker.atk * baseMult) * (100 / (100 + defender.def * 2.1));
+    const variance = 0.92 + Math.random() * 0.16;
+    return Math.max(6, Math.round(raw * variance * bonusMult));
+  }
+
+  function animateStage(p1Cls, cpuCls, p1Txt, cpuTxt, p1PopCls = '', cpuPopCls = '') {
+    const aEl = $('p1Art');
+    const bEl = $('cpuArt');
+    aEl.className = 'stage-ascii';
+    bEl.className = 'stage-ascii';
+    void aEl.offsetWidth;
+    if (p1Cls) aEl.classList.add(p1Cls);
+    if (cpuCls) bEl.classList.add(cpuCls);
+    $('p1Pop').className = `float-pop ${p1PopCls}`;
+    $('p1Pop').textContent = p1Txt;
+    $('cpuPop').className = `float-pop ${cpuPopCls}`;
+    $('cpuPop').textContent = cpuTxt;
+  }
+
+  function resolveClash(p1Act, cpuAct) {
+    // Returns outcome descriptor
+    if (p1Act === 'super' && cpuAct === 'super') return 'double_super';
+    if (p1Act === 'super') return 'p1_super';
+    if (cpuAct === 'super') return 'cpu_super';
+
+    if (p1Act === cpuAct) {
+      return p1Act === 'counter' ? 'stare' : 'mirror';
+    }
+    if (p1Act === 'counter') {
+      return (cpuAct === 'punch' || cpuAct === 'kick') ? 'p1_counter' : 'cpu_break_counter';
+    }
+    if (cpuAct === 'counter') {
+      return (p1Act === 'punch' || p1Act === 'kick') ? 'cpu_counter' : 'p1_break_counter';
+    }
+    // Triangle: punch > fire > kick > punch
+    const beats = { punch: 'fire', fire: 'kick', kick: 'punch' };
+    return beats[p1Act] === cpuAct ? 'p1_win' : 'cpu_win';
+  }
+
+  function gainSp(fighter, amount) {
+    fighter.sp = Math.min(100, fighter.sp + amount);
+  }
+
+  function executeTurn(p1Act) {
+    if (state.locked || state.waitingNext) return;
+    const a = p1();
+    const b = cpu();
+    const actObj = ACTIONS.find((x) => x.id === p1Act);
+    if (a.sp < actObj.spCost) return;
+
+    state.locked = true;
+    const cpuAct = pickCpuAction(b, a);
+    const cpuObj = ACTIONS.find((x) => x.id === cpuAct);
+
+    state.stats.turns += 1;
+    addLog(`── TURN ${state.turn} : ${a.name}[${actObj.label}] vs ${b.name}[${cpuObj.label}]`, 'turn-head');
+
+    const outcome = resolveClash(p1Act, cpuAct);
+
+    let p1Dmg = 0, cpuDmg = 0;
+    let p1Anim = '', cpuAnim = '';
+    let p1Pop = '', cpuPop = '';
+    let p1PopCls = '', cpuPopCls = '';
+    let badge = 'CLASH', sub = '';
+
+    if (outcome === 'double_super') {
+      a.sp = 0; b.sp = 0;
+      state.stats.supers += 1;
+      p1Dmg = calcDamage(b, a, 'super', 0.8);
+      cpuDmg = calcDamage(a, b, 'super', 0.8);
+      addLog(`[초필살기 격돌!] ${a.name}의 <${a.moves.super.name}>와 ${b.name}의 <${b.moves.super.name}>가 정면 충돌!!`, 'super');
+      addLog(`폭풍 속에서 서로 큰 타격을 입었다! (${a.name} -${p1Dmg} / ${b.name} -${cpuDmg})`, 'clash');
+      p1Anim = 'super-flash'; cpuAnim = 'super-flash';
+      p1Pop = `-${p1Dmg}!`; cpuPop = `-${cpuDmg}!`;
+      p1PopCls = 'dmg'; cpuPopCls = 'dmg';
+      badge = 'CROSS SUPER'; sub = '동시 필살기 폭발!';
+      Sound.super();
+    } else if (outcome === 'p1_super') {
+      a.sp = 0;
+      state.stats.supers += 1;
+      cpuDmg = calcDamage(a, b, 'super', cpuAct === 'counter' ? 1.15 : 1.0);
+      gainSp(b, 20);
+      addLog(`★ ${a.name} 필살기 <${a.moves.super.name}>! ${a.moves.super.log}`, 'super');
+      addLog(`${b.name}의 [${cpuObj.label}]을(를) 통째로 뚫어버렸다! (-${cpuDmg})`, 'p1');
+      p1Anim = 'super-flash'; cpuAnim = 'hit';
+      p1Pop = '필살기!'; cpuPop = `-${cpuDmg}!`; cpuPopCls = 'dmg';
+      badge = 'SUPER!'; sub = `${a.name} 필살기 작렬`;
+      Sound.super();
+    } else if (outcome === 'cpu_super') {
+      b.sp = 0;
+      p1Dmg = calcDamage(b, a, 'super', p1Act === 'counter' ? 1.15 : 1.0);
+      gainSp(a, 20);
+      addLog(`★ ${b.name} 필살기 <${b.moves.super.name}>! ${b.moves.super.log}`, 'super');
+      addLog(`${a.name}의 [${actObj.label}]이(가) 무력화되며 큰 대미지! (-${p1Dmg})`, 'cpu');
+      p1Anim = 'hit'; cpuAnim = 'super-flash';
+      p1Pop = `-${p1Dmg}!`; p1PopCls = 'dmg'; cpuPop = '필살기!';
+      badge = 'WARNING'; sub = `${b.name} 필살기 작렬`;
+      Sound.super();
+    } else if (outcome === 'stare') {
+      gainSp(a, 14); gainSp(b, 14);
+      addLog(`둘 다 [반격기] 자세로 눈치만 보며 어색한 침묵이 흘렀다... (SP +14)`, 'clash');
+      p1Pop = '눈치보기 +SP'; cpuPop = '눈치보기 +SP';
+      badge = '…'; sub = '서로 반격 대기';
+      Sound.blip();
+    } else if (outcome === 'mirror') {
+      gainSp(a, actObj.spGain); gainSp(b, cpuObj.spGain);
+      if (a.spd >= b.spd) {
+        cpuDmg = calcDamage(a, b, p1Act, 0.72);
+        p1Dmg = calcDamage(b, a, cpuAct, 0.58);
+      } else {
+        p1Dmg = calcDamage(b, a, cpuAct, 0.72);
+        cpuDmg = calcDamage(a, b, p1Act, 0.58);
+      }
+      addLog(`동일한 [${actObj.label}] 충돌! ${a.name}(-${p1Dmg}) ↔ ${b.name}(-${cpuDmg})`, 'clash');
+      p1Anim = 'hit'; cpuAnim = 'hit';
+      p1Pop = `-${p1Dmg}`; p1PopCls = 'dmg';
+      cpuPop = `-${cpuDmg}`; cpuPopCls = 'dmg';
+      badge = 'TRADE'; sub = '정면 맞교환';
+      Sound.hit();
+    } else if (outcome === 'p1_counter') {
+      state.stats.counters += 1;
+      gainSp(a, 30); gainSp(b, 8);
+      cpuDmg = calcDamage(a, b, 'counter', 1.15);
+      addLog(`[카운터!] ${a.name}의 <${a.moves.counter.name}>! ${a.moves.counter.log}`, 'p1');
+      addLog(`${b.name}의 [${cpuObj.label}]을(를) 완벽히 되돌려줬다! (-${cpuDmg})`, 'clash');
+      p1Anim = 'attack-right'; cpuAnim = 'hit';
+      p1Pop = '반격 성공! +SP'; p1PopCls = 'good';
+      cpuPop = `-${cpuDmg}!`; cpuPopCls = 'dmg';
+      badge = 'COUNTER!'; sub = `${a.name} 완벽 반격`;
+      Sound.counter();
+    } else if (outcome === 'cpu_counter') {
+      gainSp(b, 30); gainSp(a, 8);
+      p1Dmg = calcDamage(b, a, 'counter', 1.15);
+      addLog(`[피격 카운터!] ${b.name}의 <${b.moves.counter.name}>! ${b.moves.counter.log}`, 'cpu');
+      addLog(`${a.name}의 [${actObj.label}]이(가) 그대로 되돌아왔다! (-${p1Dmg})`, 'clash');
+      p1Anim = 'hit'; cpuAnim = 'attack-left';
+      p1Pop = `-${p1Dmg}!`; p1PopCls = 'dmg';
+      cpuPop = '반격!'; cpuPopCls = 'dmg';
+      badge = 'COUNTERED'; sub = `${b.name} 반격 성공`;
+      Sound.counter();
+    } else if (outcome === 'p1_break_counter') {
+      gainSp(a, actObj.spGain + 6); gainSp(b, 8);
+      cpuDmg = calcDamage(a, b, p1Act, 1.25);
+      addLog(`${a.name}의 <${a.moves[p1Act].name}>! ${a.moves[p1Act].log}`, 'p1');
+      addLog(`${b.name}의 [반격기]는 장풍에 무력하다! 크게 적중 (-${cpuDmg})`, 'clash');
+      p1Anim = 'attack-right'; cpuAnim = 'hit';
+      p1Pop = '파훼! +SP'; p1PopCls = 'good';
+      cpuPop = `-${cpuDmg}!`; cpuPopCls = 'dmg';
+      badge = 'BREAK!'; sub = '장풍으로 반격 파훼';
+      Sound.fire();
+    } else if (outcome === 'cpu_break_counter') {
+      gainSp(b, cpuObj.spGain + 6); gainSp(a, 8);
+      p1Dmg = calcDamage(b, a, cpuAct, 1.25);
+      addLog(`${b.name}의 <${b.moves[cpuAct].name}>! ${b.moves[cpuAct].log}`, 'cpu');
+      addLog(`${a.name}의 [반격기]가 장풍에 뚫렸다! (-${p1Dmg})`, 'clash');
+      p1Anim = 'hit'; cpuAnim = 'attack-left';
+      p1Pop = `-${p1Dmg}!`; p1PopCls = 'dmg';
+      cpuPop = '파훼!'; cpuPopCls = 'dmg';
+      badge = 'BROKEN'; sub = '장풍에 반격기 붕괴';
+      Sound.fire();
+    } else if (outcome === 'p1_win') {
+      gainSp(a, actObj.spGain); gainSp(b, 10);
+      cpuDmg = calcDamage(a, b, p1Act, 1.15);
+      addLog(`${a.name}의 <${a.moves[p1Act].name}>! ${a.moves[p1Act].log}`, 'p1');
+      addLog(`상성 우위! ${b.name}에게 깔끔한 일격 (-${cpuDmg})`, 'clash');
+      p1Anim = 'attack-right'; cpuAnim = 'hit';
+      p1Pop = `${actObj.label} 우위!`; p1PopCls = 'good';
+      cpuPop = `-${cpuDmg}!`; cpuPopCls = 'dmg';
+      badge = 'HIT!'; sub = `${actObj.label} > ${cpuObj.label}`;
+      p1Act === 'fire' ? Sound.fire() : Sound.hit();
+    } else {
+      gainSp(b, cpuObj.spGain); gainSp(a, 10);
+      p1Dmg = calcDamage(b, a, cpuAct, 1.15);
+      addLog(`${b.name}의 <${b.moves[cpuAct].name}>! ${b.moves[cpuAct].log}`, 'cpu');
+      addLog(`상성 열세! ${a.name}이(가) 밀려났다 (-${p1Dmg})`, 'clash');
+      p1Anim = 'hit'; cpuAnim = 'attack-left';
+      p1Pop = `-${p1Dmg}!`; p1PopCls = 'dmg';
+      cpuPop = `${cpuObj.label} 우위!`; cpuPopCls = 'dmg';
+      badge = 'GUARD BREAK'; sub = `${cpuObj.label} > ${actObj.label}`;
+      cpuAct === 'fire' ? Sound.fire() : Sound.hit();
+    }
+
+    a.curHp = Math.max(0, a.curHp - p1Dmg);
+    b.curHp = Math.max(0, b.curHp - cpuDmg);
+    state.turn += 1;
+
+    $('clashBadge').textContent = badge;
+    $('clashSub').textContent = sub;
+    animateStage(p1Anim, cpuAnim, p1Pop, cpuPop, p1PopCls, cpuPopCls);
+
+    // Check KO
+    const aDead = a.curHp <= 0;
+    const bDead = b.curHp <= 0;
+
+    if (aDead || bDead) {
+      Sound.ko();
+      if (bDead) state.stats.wins += 1;
+      if (aDead && bDead) {
+        addLog(`[더블 K.O.!] ${a.name}과(와) ${b.name}이(가) 동시에 쓰러졌다!`, 'system');
+      } else if (bDead) {
+        addLog(`[K.O.!] ${b.name}이(가) 텍스트 바닥에 쓰러졌다! (${a.name} 승리)`, 'system');
+      } else {
+        addLog(`[K.O.!] ${a.name}이(가) 전투 불능이 되었다...`, 'system');
+      }
+
+      const p1AllDead = aDead && state.p1Idx >= state.p1Team.length - 1;
+      const cpuAllDead = bDead && state.cpuIdx >= state.cpuTeam.length - 1;
+
+      // Spawn final boss 오메카마마마마 after defeating the 3-member CPU team!
+      if (cpuAllDead && !p1AllDead && !state.bossActive) {
+        state.bossActive = true;
+        const bossInst = makeInstance(BOSS_OMEKA);
+        bossInst.sp = 40;
+        state.cpuTeam.push(bossInst);
+        addLog('====================================', 'super');
+        addLog('[!! WARNING !!] 오로지의 힘이 폭주한다!!', 'super');
+        addLog('쓰러진 줄 알았던 마마마마가 오메카마마마마로 각성해 난입했다!!', 'super');
+        renderBattle();
+        state.locked = false;
+        state.waitingNext = true;
+        $('cmdPanel').classList.add('hidden');
+        $('nextBanner').classList.remove('hidden');
+        const nextMsg = ['최종 보스 [오메카마마마마] 난입! (아군 회복 +40 HP / +30 SP)'];
+        if (aDead) nextMsg.push(`1P 다음 선수: ${state.p1Team[state.p1Idx + 1].name}`);
+        $('nextBannerText').textContent = nextMsg.join(' / ');
+        $('nextFighterBtn').textContent = '최종 보스전 시작! (Enter)';
+        $('nextFighterBtn').onclick = () => {
+          Sound.super();
+          if (aDead) state.p1Idx += 1;
+          state.cpuIdx += 1;
+          const hero = p1();
+          hero.curHp = Math.min(hero.hp, hero.curHp + 40);
+          hero.sp = Math.min(100, hero.sp + 30);
+          state.waitingNext = false;
+          $('nextBanner').classList.add('hidden');
+          $('cmdPanel').classList.remove('hidden');
+          $('clashBadge').textContent = 'BOSS!';
+          $('clashSub').textContent = '오메카마마마마';
+          $('p1Pop').textContent = '+40 HP / +30 SP';
+          $('p1Pop').className = 'float-pop good';
+          $('cpuPop').textContent = '오로지 각성!';
+          $('cpuPop').className = 'float-pop dmg';
+          addLog(`── 최종 결전: ${hero.name} vs 오메카마마마마 !!`, 'super');
+          renderBattle();
+        };
+        return;
+      }
+
+      if (p1AllDead || cpuAllDead) {
+        renderBattle();
+        state.locked = false;
+        state.waitingNext = true;
+        $('cmdPanel').classList.add('hidden');
+        $('nextBanner').classList.remove('hidden');
+        $('nextBannerText').textContent = cpuAllDead && !p1AllDead
+          ? '오메카마마마마 격파! 진 엔딩을 확인하시겠습니까?'
+          : (p1AllDead && cpuAllDead ? '무승부! 최종 결과를 확인하시겠습니까?' : '패배... 최종 결과를 확인하시겠습니까?');
+        $('nextFighterBtn').textContent = '결과 보기 (Enter)';
+        $('nextFighterBtn').onclick = () => showResult(cpuAllDead && !p1AllDead ? 'win' : (p1AllDead && cpuAllDead ? 'draw' : 'lose'));
+        return;
+      }
+
+      renderBattle();
+      state.locked = false;
+      state.waitingNext = true;
+      $('cmdPanel').classList.add('hidden');
+      $('nextBanner').classList.remove('hidden');
+      const nextMsg = [];
+      if (aDead) nextMsg.push(`1P 다음 선수: ${state.p1Team[state.p1Idx + 1].name}`);
+      if (bDead) nextMsg.push(`CPU 다음 선수: ${state.cpuTeam[state.cpuIdx + 1].name}`);
+      $('nextBannerText').textContent = nextMsg.join('  /  ');
+      $('nextFighterBtn').textContent = '다음 선수 출전 (Enter)';
+      $('nextFighterBtn').onclick = () => {
+        Sound.select();
+        if (aDead) state.p1Idx += 1;
+        if (bDead) state.cpuIdx += 1;
+        state.waitingNext = false;
+        $('nextBanner').classList.add('hidden');
+        $('cmdPanel').classList.remove('hidden');
+        $('clashBadge').textContent = 'VS';
+        $('clashSub').textContent = '새 대전 시작';
+        $('p1Pop').textContent = '';
+        $('cpuPop').textContent = '';
+        addLog(`── 다음 출전: ${p1().name} vs ${cpu().name} !`, 'system');
+        renderBattle();
+      };
+      return;
+    }
+
+    state.locked = false;
+    renderBattle();
+  }
+
+  function showResult(outcome) {
+    showScreen('result');
+    if (outcome === 'win') {
+      Sound.win();
+      $('resultBanner').textContent = [
+        '__     _____ ____ _____ ___  ______   __',
+        '\\ \\   / /_ _/ ___|_   _/ _ \\|  _ \\ \\ / /',
+        ' \\ \\ / / | | |     | || | | | |_) \\ V / ',
+        '  \\ V /  | | |___  | || |_| |  _ < | |  ',
+        '   \\_/  |___\\____| |_| \\___/|_| \\_\\|_|  '
+      ].join('\n');
+      $('resultHeadline').textContent = '오메카마마마마 격파! 히히히95 진 엔딩 달성!';
+      $('resultSub').textContent = '오로지의 힘으로 폭주한 마마마마를 쓰러뜨렸다... 그리고 이어지는 『히히히96』, 다음 보스는 케케케케닛츠!';
+    } else if (outcome === 'draw') {
+      Sound.ko();
+      $('resultBanner').textContent = '===  D R A W  G A M E  ===';
+      $('resultHeadline').textContent = '전원 동시 K.O.! 전설의 무승부입니다.';
+      $('resultSub').textContent = '운영진도 재경기 UI를 만들기 귀찮아서 무승부로 선언했습니다.';
+    } else {
+      Sound.lose();
+      $('resultBanner').textContent = [
+        '  ____    _    __  __ _____    _____     _______ ____  ',
+        ' / ___|  / \\  |  \\/  | ____|  / _ \\ \\   / / ____|  _ \\ ',
+        '| |  _  / _ \\ | |\\/| |  _|   | | | \\ \\ / /|  _| | |_) |',
+        '| |_| |/ ___ \\| |  | | |___  | |_| |\\ V / | |___|  _ < ',
+        ' \\____/_/   \\_\\_|  |_|_____|  \\___/  \\_/  |_____|_| \\_\\'
+      ].join('\n');
+      $('resultHeadline').textContent = '아쉽게도 패배했습니다... 다시 도전하시겠습니까?';
+      $('resultSub').textContent = '상대도 결국 텍스트 덩어리일 뿐입니다. 상성을 노리면 금방 이길 수 있어요!';
+    }
+
+    const p1Alive = state.p1Team.filter((f) => f.curHp > 0).length;
+    $('resultStats').innerHTML = `
+      <div class="r-stat"><div class="v">${state.stats.turns}</div><div class="l">총 진행 턴</div></div>
+      <div class="r-stat"><div class="v">${state.stats.wins} / 4</div><div class="l">격파 (보스 포함)</div></div>
+      <div class="r-stat"><div class="v">${state.stats.counters}</div><div class="l">반격 성공</div></div>
+      <div class="r-stat"><div class="v">${state.stats.supers}</div><div class="l">필살기 발동</div></div>
+      <div class="r-stat"><div class="v">${p1Alive}명</div><div class="l">생존 아군</div></div>
+    `;
+
+    const p1Summary = state.p1Team.map((f) => `${f.name}(${f.curHp > 0 ? f.curHp : 'KO'})`).join(' · ');
+    const cpuSummary = state.cpuTeam.map((f) => `${f.name}(${f.curHp > 0 ? f.curHp : 'KO'})`).join(' · ');
+    $('resultTeams').innerHTML = `
+      <div style="margin-bottom:4px;"><strong style="color:var(--accent);">1P 팀:</strong> ${p1Summary}</div>
+      <div><strong style="color:var(--danger);">CPU 팀:</strong> ${cpuSummary}</div>
+    `;
+  }
+
+  // ---- Modals ----
+  function openModal(title, html) {
+    Sound.blip();
+    $('modalTitle').textContent = title;
+    $('modalBody').innerHTML = html;
+    $('modalBackdrop').classList.add('open');
+  }
+
+  function closeModal() {
+    $('modalBackdrop').classList.remove('open');
+  }
+
+  function openHelpModal() {
+    openModal('상성표 및 조작 안내', `
+      <p style="font-size:0.84rem; margin-bottom:10px;">
+        히히히95는 14인 중 3명을 뽑아 랜덤 CPU 3명과 붙는 3 vs 3 텍스트 격투게임입니다.
+        매 턴 상대와 동시에 5가지 명령 중 하나를 골라 승패를 가립니다.
+      </p>
+      <table class="table-compact">
+        <thead>
+          <tr><th>명령</th><th>단축키</th><th>효과 및 상성</th><th>SP 변화</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>펀치</strong></td><td>1</td><td><strong>장풍</strong>을 뚫음 / 킥에 불리 / 반격기에 막힘</td><td>+18</td></tr>
+          <tr><td><strong>킥</strong></td><td>2</td><td><strong>펀치</strong>를 제압 / 장풍에 불리 / 반격기에 막힘</td><td>+14</td></tr>
+          <tr><td><strong>장풍</strong></td><td>3</td><td><strong>킥·반격기</strong>를 파훼 / 펀치에 불리</td><td>+22</td></tr>
+          <tr><td><strong>반격기</strong></td><td>4</td><td><strong>펀치·킥</strong>을 크게 반사 / 장풍에 취약</td><td>성공 +30 / 대기 +10</td></tr>
+          <tr><td><strong>필살기</strong></td><td>5</td><td>모든 일반 기술을 돌파 (동시 사용 시 격돌!)</td><td>100 소비</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:0.79rem; color:var(--fg-dim); margin-top:10px;">
+        · 같은 일반 기술을 동시에 내면 속도가 빠른 쪽이 조금 더 큰 피해를 줍니다.<br>
+        · K.O. 시 Enter 또는 버튼으로 다음 선수가 바로 입장합니다.<br>
+        · 모든 효과음은 Web Audio 합성음이며 외부 파일 없이 브라우저에서 바로 재생됩니다.
+      </p>
+    `);
+  }
+
+  function openCodexModal() {
+    const items = FIGHTERS.map((f) => `
+      <div class="codex-item">
+        <pre class="codex-art">${f.art}</pre>
+        <div>
+          <div style="color:var(--fg-bright); font-weight:700;">#${f.no} ${f.name} <span style="color:var(--info); font-weight:400; font-size:0.76rem;">— ${f.role}</span></div>
+          <div style="margin:2px 0;">${f.desc}</div>
+          <div style="font-size:0.74rem; color:var(--fg-dim);">HP ${f.hp} · 공 ${f.atk} · 수 ${f.def} · 속 ${f.spd} · 필살기: ${f.moves.super.name}</div>
+        </div>
+      </div>
+    `).join('');
+    const bossItem = `
+      <div class="codex-item" style="border-color:var(--danger); background:rgba(255,107,107,0.06);">
+        <pre class="codex-art" style="color:var(--danger);">${BOSS_OMEKA.art}</pre>
+        <div>
+          <div style="color:var(--danger); font-weight:700;">[최종 보스] ${BOSS_OMEKA.name} <span style="font-weight:400; font-size:0.76rem;">— ${BOSS_OMEKA.role}</span></div>
+          <div style="margin:2px 0;">${BOSS_OMEKA.desc}</div>
+          <div style="font-size:0.74rem; color:var(--fg-dim);">HP ${BOSS_OMEKA.hp} · 공 ${BOSS_OMEKA.atk} · 수 ${BOSS_OMEKA.def} · 속 ${BOSS_OMEKA.spd} · 필살기: ${BOSS_OMEKA.moves.super.name}</div>
+        </div>
+      </div>
+    `;
+    openModal('히히히95 참전 캐릭터 도감 (14인 + 최종 보스)', `<div style="display:flex; flex-direction:column; gap:7px;">${items}${bossItem}</div>`);
+  }
+
+  function openChronicleModal() {
+    const rows = CHRONICLES.map((c) => `
+      <tr>
+        <td style="white-space:nowrap; color:var(--accent); font-weight:700;">${c.year}</td>
+        <td>${c.genre}</td>
+        <td>${c.hero}</td>
+        <td style="color:var(--danger); font-weight:700;">${c.boss}</td>
+        <td>${c.note}</td>
+      </tr>
+    `).join('');
+    openModal('히히히 시리즈 공식 연대기 (95 → 04)', `
+      <p style="font-size:0.82rem; color:var(--fg-dim); margin-bottom:8px;">
+        인류가 발전하기 귀찮아서 오직 텍스트로만 이어온 전설의 10부작 아카이브입니다.
+      </p>
+      <table class="table-compact">
+        <thead>
+          <tr><th>작품</th><th>장르</th><th>주인공</th><th>최종 보스</th><th>비고</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `);
+  }
+
+  // ---- Wire Controls ----
+  $('themeSelect').addEventListener('change', (e) => {
+    document.body.dataset.theme = e.target.value;
+    Sound.blip();
+  });
+
+  $('crtBtn').addEventListener('click', () => {
+    const on = document.body.classList.toggle('crt-on');
+    $('crtBtn').textContent = `주사선: ${on ? '켜짐' : '꺼짐'}`;
+    Sound.blip();
+  });
+
+  $('muteBtn').addEventListener('click', () => {
+    const muted = Sound.toggle();
+    $('muteBtn').textContent = `소리: ${muted ? '꺼짐' : '켜짐'}`;
+  });
+
+  $('helpBtn').addEventListener('click', openHelpModal);
+  $('titleHelpBtn').addEventListener('click', openHelpModal);
+  $('codexBtn').addEventListener('click', openCodexModal);
+  $('titleCodexBtn').addEventListener('click', openCodexModal);
+  $('chronicleBtn').addEventListener('click', openChronicleModal);
+  $('titleChronicleBtn').addEventListener('click', openChronicleModal);
+  $('modalCloseBtn').addEventListener('click', closeModal);
+  $('modalBackdrop').addEventListener('click', (e) => {
+    if (e.target === $('modalBackdrop')) closeModal();
+  });
+
+  $('startBtn').addEventListener('click', () => {
+    Sound.select();
+    showScreen('select');
+    renderSelect();
+  });
+
+  $('randTeamBtn').addEventListener('click', () => {
+    Sound.select();
+    state.selectedIds = randomCpuTeam();
+    state.focusedId = state.selectedIds[0];
+    renderSelect();
+  });
+
+  $('clearTeamBtn').addEventListener('click', () => {
+    Sound.blip();
+    state.selectedIds = [];
+    renderSelect();
+  });
+
+  $('confirmTeamBtn').addEventListener('click', () => {
+    Sound.select();
+    startMatch();
+  });
+
+  $('reselectBtn').addEventListener('click', () => {
+    Sound.blip();
+    showScreen('select');
+    renderSelect();
+  });
+
+  $('retreatBtn').addEventListener('click', () => {
+    Sound.blip();
+    showScreen('title');
+  });
+
+  $('rematchBtn').addEventListener('click', () => {
+    Sound.select();
+    startMatch();
+  });
+
+  $('newTeamBtn').addEventListener('click', () => {
+    Sound.blip();
+    showScreen('select');
+    renderSelect();
+  });
+
+  $('resultTitleBtn').addEventListener('click', () => {
+    Sound.blip();
+    showScreen('title');
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('modalBackdrop').classList.contains('open')) {
+      closeModal();
+      return;
+    }
+    if ($('modalBackdrop').classList.contains('open')) return;
+
+    if (state.screen === 'title' && e.key === 'Enter') {
+      $('startBtn').click();
+      return;
+    }
+    if (state.screen === 'select' && e.key === 'Enter' && state.selectedIds.length === 3) {
+      $('confirmTeamBtn').click();
+      return;
+    }
+    if (state.screen === 'battle') {
+      if (state.waitingNext && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        $('nextFighterBtn').click();
+        return;
+      }
+      const keyMap = { '1': 'punch', '2': 'kick', '3': 'fire', '4': 'counter', '5': 'super' };
+      if (keyMap[e.key] && !state.waitingNext && !state.locked) {
+        executeTurn(keyMap[e.key]);
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
